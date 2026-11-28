@@ -101,7 +101,7 @@
   }
   @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .thumb{
-    flex:0 0 104px;width:104px;height:104px;border-radius:14px;overflow:hidden;
+    flex:0 0 100px;width:100px;height:126px;border-radius:14px;overflow:hidden;
     background:var(--thumb);position:relative;
   }
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -173,7 +173,7 @@
   <div class="wrap">
     <div class="search" id="searchWrap">
       <span class="ico" aria-hidden="true">🔎</span>
-      <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
+      <input id="q" type="text" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
              placeholder='번호나 상품명 검색 (예: 001, 아디다스)'
              aria-label="상품 번호 또는 상품명으로 검색" />
       <button class="clear" id="clear" type="button" aria-label="검색어 지우기">✕</button>
@@ -279,7 +279,7 @@ function card(it){
     ? `<a class="buy" href="${esc(ready)}" target="_blank" rel="noopener sponsored">최저가 확인하기 <span aria-hidden="true">↗</span></a>`
     : `<span class="buy soon" aria-disabled="true">🔒 링크 준비 중 · 곧 오픈</span>`;
   return `<li class="card">
-    <div class="thumb"><img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy" width="104" height="104" /></div>
+    <div class="thumb"><img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy" width="100" height="126" /></div>
     <div class="body">
       <div class="meta"><span class="no">No.${esc(it.no)}</span><span class="chip">${cat.emoji} ${esc(cat.label)}</span></div>
       <h2 class="title">${esc(it.title)}</h2>
