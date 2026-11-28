@@ -69,26 +69,80 @@ npm run preview     # 빌드 결과 미리보기
 - 네이버 블로그는 브라우저에서 직접 본문을 읽을 수 없어(CORS), **본문 전체를 복사해 붙여넣는 방법이 가장 확실**합니다.
 - 주소만 넣고 `본문 가져오기`를 누르면 리더 서비스(`r.jina.ai`)를 통해 텍스트를 가져옵니다. 실패하면 붙여넣기로 진행하세요.
 
-## 4. GitHub Pages로 배포 (1회 설정)
+## 4. GitHub Pages 배포
 
-이 저장소는 **GitHub Actions → GitHub Pages** 배포를 기본으로 준비해 두었습니다.
+### 지금 쓰는 방식 — `gh-pages` 브랜치
+
+- 라이브 주소: `https://dimtvdil-droid.github.io/ai-shorts-studio/`
+- `npm run build` 결과(`dist` 내용)를 **`gh-pages` 브랜치**에 푸시하면 Pages가 그대로 서빙합니다.
+  (저장소 Settings → Pages: Branch `gh-pages` / `/`)
+- 지금 올라가 있는 산출물은 자산 경로를 상대 경로(`./assets/...`)로 두어, 저장소 이름이 바뀌어도 그대로 동작합니다.
+
+갱신은 이렇게 합니다.
+
+```bash
+npm run build
+# dist 폴더 내용을 gh-pages 브랜치로 커밋·푸시
+```
+
+### Actions로 자동 빌드·배포하려면 (수동 1회)
+
+Pickle의 GitHub 연결에는 `workflows` 권한이 없어 `.github/workflows/deploy.yml`을 푸시할 수 없습니다.
+그래서 이 저장소에는 그 파일이 들어 있지 않습니다. GitHub 웹에서 한 번만 직접 만들면 Actions 배포로 전환할 수 있습니다.
+
+1. GitHub 웹에서 `.github/workflows/deploy.yml` 파일을 새로 만들고, 아래 내용을 붙여넣습니다.
+2. 저장소 **Settings → Pages → Build and deployment → Source: GitHub Actions** 로 바꿉니다.
+3. 이후 `main`에 푸시할 때마다 자동으로 빌드·배포됩니다.
+
 `vite.config.ts`의 기본 `base`는 `/ai-shorts-studio/` 이며, 저장소 이름이 다르면 바꿔 주세요.
 
-1. GitHub에서 새 저장소를 만듭니다. (예: `ai-shorts-studio`, Public)
-2. 이 폴더를 푸시합니다.
+```yaml
+name: Deploy to GitHub Pages
 
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: AI 쇼츠 스튜디오"
-   git branch -M main
-   git remote add origin https://github.com/<사용자>/ai-shorts-studio.git
-   git push -u origin main
-   ```
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
-3. 저장소 **Settings → Pages → Build and deployment → Source: GitHub Actions** 로 지정합니다.
-4. `main`에 푸시할 때마다 `.github/workflows/deploy.yml`이 빌드·배포합니다.
-5. 주소: `https://<사용자>.github.io/ai-shorts-studio/`
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+```
 
 저장소 이름을 바꿨다면 둘 중 하나를 하세요.
 
