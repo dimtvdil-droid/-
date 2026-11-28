@@ -249,8 +249,14 @@ export async function generateScript(settings: Settings, req: ScriptRequest): Pr
 /* 이미지                                                              */
 /* ------------------------------------------------------------------ */
 
-async function geminiImageOnce(key: string, model: string, prompt: string, withConfig: boolean): Promise<string> {
-  const generationConfig: Record<string, unknown> = { responseModalities: ['IMAGE'] }
+async function geminiImageOnce(
+  key: string,
+  model: string,
+  prompt: string,
+  withConfig: boolean,
+  modalities: string[] = ['IMAGE'],
+): Promise<string> {
+  const generationConfig: Record<string, unknown> = { responseModalities: modalities }
   if (withConfig) generationConfig.imageConfig = { aspectRatio: '9:16', imageSize: '1K' }
   const res = await postJson(`${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`, { 'x-goog-api-key': key }, {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -288,8 +294,14 @@ export async function generateImage(settings: Settings, prompt: string): Promise
       if (kind === 'notfound') {
         return await geminiImageOnce(key, 'gemini-2.5-flash-image', prompt, true)
       }
-      // imageConfig를 지원하지 않는 모델이면 설정 없이 재시도한다.
-      if (kind === 'unknown') return await geminiImageOnce(key, model, prompt, false)
+      if (kind === 'unknown') {
+        // imageConfig 또는 IMAGE 단독 모달리티를 지원하지 않는 모델을 위한 재시도
+        try {
+          return await geminiImageOnce(key, model, prompt, false)
+        } catch {
+          return await geminiImageOnce(key, model, prompt, true, ['TEXT', 'IMAGE'])
+        }
+      }
       throw err
     }
   }
@@ -460,8 +472,13 @@ export async function generateVideo(
       if (filtered?.length) throw new ApiError(`안전 필터로 영상이 만들어지지 않았어요: ${filtered[0]}`, 'blocked')
       const uri = data.response?.generateVideoResponse?.generatedSamples?.[0]?.video?.uri
       if (!uri) throw new ApiError(data.error?.message ?? '영상 주소를 받지 못했어요.', 'unknown')
-      const fileRes = await fetch(uri, { headers: { 'x-goog-api-key': key } })
-      if (!fileRes.ok) throw new ApiError('영상 파일을 내려받지 못했어요. (파일 접근 권한)', 'auth')
+      let fileRes = await fetch(uri, { headers: { 'x-goog-api-key': key } }).catch(() => null)
+      if (!fileRes || !fileRes.ok) {
+        // CORS/헤더 문제가 있으면 키를 쿼리로 붙여 다시 시도한다.
+        const sep = uri.includes('?') ? '&' : '?'
+        fileRes = await fetch(`${uri}${sep}key=${encodeURIComponent(key)}`).catch(() => null)
+      }
+      if (!fileRes || !fileRes.ok) throw new ApiError('영상 파일을 내려받지 못했어요. (파일 접근 권한)', 'auth')
       const blob = await fileRes.blob()
       const tooBig = blob.size > 12 * 1024 * 1024
       return {

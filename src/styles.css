@@ -1568,6 +1568,24 @@ ul {
   }
 }
 
+@media (max-width: 420px) {
+  .scene-head {
+    flex-wrap: wrap;
+  }
+
+  .scene-title {
+    flex: 1 1 120px;
+  }
+
+  .scene-tools {
+    margin-left: auto;
+  }
+
+  .scene-actions .btn {
+    flex: 1 1 calc(50% - 6px);
+  }
+}
+
 @media (max-width: 380px) {
   .brand-text span {
     display: none;
