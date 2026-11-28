@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#fff8f7" />
+<title>잇템이 · 소개한 상품 모아보기</title>
+<meta name="description" content="잇템이(@ittem_i)가 소개한 생활템·패션템·뷰티템을 한 번에 모아 봤어요. 사기 전에 비교해 드려요." />
+<meta property="og:title" content="잇템이 · 소개한 상품 모아보기" />
+<meta property="og:description" content="🧺 생활템 · 👕 패션템 · 💄 뷰티템, 사기 전에 비교해 드려요" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23fbd9e2'/%3E%3Ctext x='16' y='22' font-size='15' font-weight='900' text-anchor='middle' fill='%2317171b' font-family='sans-serif'%3E잇%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --ink:#17171b; --sub:#6e6b72; --line:#f1e7e8;
+    --pink:#fbd9e2; --pink-2:#ffeef2; --rose:#f2547d;
+    --bg:#fff8f7; --card:#ffffff; --thumb:#f3f1f0;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+  a{color:inherit;text-decoration:none}
+
+  /* ── 상단 프로필 ─────────────────────────── */
+  header.hero{
+    background:
+      radial-gradient(120% 80% at 50% 0%, #ffe6ee 0%, rgba(255,230,238,0) 70%),
+      var(--bg);
+    padding:26px 16px 16px; text-align:center;
+  }
+  .avatar{
+    width:76px;height:76px;border-radius:50%;margin:0 auto 10px;
+    background:var(--pink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    box-shadow:0 6px 18px rgba(242,84,125,.16);
+  }
+  .avatar b{font-size:23px;font-weight:900;letter-spacing:-1.2px;line-height:1}
+  .avatar span{
+    background:#fff;border-radius:999px;font-size:7.5px;font-weight:700;
+    padding:2px 6px;letter-spacing:-.2px;color:#4a4a52;
+  }
+  h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.4px}
+  .handle{margin:2px 0 8px;font-size:12.5px;color:var(--sub);font-weight:600}
+  .tagline{margin:0 auto;font-size:13px;color:#3d3a40;font-weight:600;letter-spacing:-.3px}
+  .tagline em{font-style:normal;color:var(--rose)}
+
+  /* ── 검색 + 탭 ───────────────────────────── */
+  .sticky{
+    position:sticky;top:0;z-index:20;
+    background:rgba(255,248,247,.92);
+    -webkit-backdrop-filter:saturate(180%) blur(12px);
+    backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line);
+    padding:10px 0 0;
+  }
+  .search{position:relative}
+  .search input{
+    width:100%;height:46px;border:1px solid var(--line);border-radius:14px;
+    background:#fff;padding:0 42px 0 40px;font-size:14.5px;color:var(--ink);
+    font-family:inherit;outline:none;
+    box-shadow:0 2px 8px rgba(23,23,27,.04);
+  }
+  .search input::placeholder{color:#a9a3aa}
+  .search input:focus{border-color:#f6bfd0;box-shadow:0 0 0 3px rgba(242,84,125,.10)}
+  .search .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.5;pointer-events:none}
+  .search .clear{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:28px;height:28px;border:0;border-radius:50%;background:#f4eef0;color:#7b7479;
+    font-size:14px;line-height:1;cursor:pointer;display:none;
+  }
+  .search.has-value .clear{display:block}
+
+  .tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#4d4a51;
+    font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.2px;
+    padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  /* ── 목록 ───────────────────────────────── */
+  main{padding-bottom:8px}
+  .count{margin:14px 2px 8px;font-size:12.5px;color:var(--sub);font-weight:700}
+  .count b{color:var(--rose)}
+  ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+
+  .card{
+    display:flex;gap:12px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:11px;
+    box-shadow:0 3px 10px rgba(23,23,27,.045);
+    animation:pop .22s ease both;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .thumb{
+    flex:0 0 104px;width:104px;height:104px;border-radius:14px;overflow:hidden;
+    background:var(--thumb);position:relative;
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .body{min-width:0;display:flex;flex-direction:column;flex:1 1 auto}
+  .meta{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+  .no{
+    background:var(--pink-2);color:#c2385f;font-size:11.5px;font-weight:800;
+    padding:2px 7px;border-radius:7px;letter-spacing:.2px;
+  }
+  .chip{font-size:11px;font-weight:700;color:#6e6b72}
+  .title{
+    margin:0 0 3px;font-size:14.5px;font-weight:800;letter-spacing:-.35px;line-height:1.32;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .desc{
+    margin:0 0 8px;font-size:11.5px;color:var(--sub);line-height:1.45;letter-spacing:-.2px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .buy{
+    margin-top:auto;align-self:flex-start;
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.2px;
+    padding:7px 12px;border-radius:10px;border:0;cursor:pointer;
+    background:var(--ink);color:#fff;
+  }
+  .buy.soon{background:#f2eef0;color:#8c858c;cursor:default}
+  .buy:not(.soon):active{transform:scale(.98)}
+
+  /* ── 빈 결과 ─────────────────────────────── */
+  .empty{
+    text-align:center;padding:34px 16px;border:1px dashed var(--line);
+    border-radius:var(--radius);background:#fff;color:var(--sub);
+  }
+  .empty .big{font-size:28px;display:block;margin-bottom:8px}
+  .empty p{margin:0;font-size:13px;font-weight:600;line-height:1.6}
+
+  /* ── 블로그 배너 ─────────────────────────── */
+  .blog{
+    margin:18px 0 4px;display:flex;align-items:center;gap:12px;
+    background:linear-gradient(135deg,#eafaf1,#f4fdf8);
+    border:1px solid #dbf1e5;border-radius:var(--radius);padding:14px;
+  }
+  .blog .ic{
+    flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:19px;
+    box-shadow:0 2px 6px rgba(0,0,0,.05);
+  }
+  .blog .txt{flex:1 1 auto;min-width:0}
+  .blog strong{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.3px}
+  .blog small{display:block;font-size:11.5px;color:#5f7d6c;font-weight:600;margin-top:1px}
+  .blog .arrow{color:#57a97f;font-weight:900;font-size:16px}
+
+  /* ── 푸터 ───────────────────────────────── */
+  footer{padding:22px 16px 34px;text-align:center;color:#8d878e;font-size:11px;line-height:1.7}
+  footer a.ig{font-weight:800;color:var(--ink);font-size:12.5px}
+  footer .fine{margin:8px 0 0;font-size:10.5px;color:#a29ba3;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="avatar" aria-hidden="true"><b>잇템</b><span>생활템 · 뷰티템</span></div>
+  <h1>잇템이</h1>
+  <div class="handle">@ittem_i</div>
+  <p class="tagline">🧺 생활템 · 👕 패션템 · 💄 뷰티템<br />사기 전에 <em>비교</em>해 드려요</p>
+</header>
+
+<div class="sticky">
+  <div class="wrap">
+    <div class="search" id="searchWrap">
+      <span class="ico" aria-hidden="true">🔎</span>
+      <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
+             placeholder='번호나 상품명 검색 (예: 001, 아디다스)'
+             aria-label="상품 번호 또는 상품명으로 검색" />
+      <button class="clear" id="clear" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="카테고리">
+      <button class="tab" role="tab" data-cat="all" aria-selected="true">전체</button>
+      <button class="tab" role="tab" data-cat="fashion" aria-selected="false">👕 패션</button>
+      <button class="tab" role="tab" data-cat="living" aria-selected="false">🧺 생활</button>
+      <button class="tab" role="tab" data-cat="beauty" aria-selected="false">💄 뷰티</button>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="count" id="count" aria-live="polite"></p>
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden><span class="big">🧺</span><p id="emptyText"></p></div>
+
+  <a class="blog" href="https://blog.naver.com/dimtvdil" target="_blank" rel="noopener">
+    <span class="ic" aria-hidden="true">🧺</span>
+    <span class="txt">
+      <strong>작은방 연구소</strong>
+      <small>생활·살림 정보 보러 가기</small>
+    </span>
+    <span class="arrow" aria-hidden="true">›</span>
+  </a>
+</main>
+
+<footer>
+  <a class="ig" href="https://www.instagram.com/ittem_i" target="_blank" rel="noopener">@ittem_i 인스타그램</a>
+  <p class="fine">
+    이 페이지의 상품 링크는 제휴 링크예요. 구매하시면 잇템이에게 일정 수수료가 들어오고,<br />
+    상품 가격은 똑같아요. 더 좋은 상품 고르는 데 쓸게요 🙌
+  </p>
+</footer>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   상품 추가하는 법
+   1) 아래 ITEMS 맨 앞에 한 덩어리 복사해서 붙여넣기
+   2) no 는 3자리 번호("002"), cat 은 fashion | living | beauty
+   3) 제휴 링크가 나오면 url 에 주소를 넣으면 버튼이 바로 열려요
+      (url 이 비어 있으면 "링크 준비 중"으로 표시됩니다)
+   ───────────────────────────────────────────────────────────── */
+const ITEMS = [
+  {
+    no: "001",
+    cat: "fashion",
+    title: "아디다스 차콜 코듀로이 트랙탑",
+    brand: "adidas Originals",
+    desc: "세미 오버핏 크롭 · 크림 시보리 포인트. 코듀로이 골이 살아 있어 저지 트랙탑보다 고급스러워요.",
+    img: "assets/item-001.jpg",
+    url: ""
+  }
+];
+
+const CATS = {
+  all:     { label: "전체",      emoji: "🧺" },
+  fashion: { label: "패션",      emoji: "👕" },
+  living:  { label: "생활",      emoji: "🧺" },
+  beauty:  { label: "뷰티",      emoji: "💄" }
+};
+
+const $list = document.getElementById("list");
+const $q = document.getElementById("q");
+const $searchWrap = document.getElementById("searchWrap");
+const $clear = document.getElementById("clear");
+const $count = document.getElementById("count");
+const $empty = document.getElementById("empty");
+const $emptyText = document.getElementById("emptyText");
+const $tabs = document.getElementById("tabs");
+
+let state = { cat: "all", q: "" };
+
+/* 번호는 "1" 로 쳐도 "001" 이 걸리도록 숫자 비교용 키를 함께 만든다 */
+const norm = s => String(s || "").toLowerCase().replace(/\s+/g, "");
+const items = ITEMS.map(it => ({
+  ...it,
+  _no: norm(it.no),
+  _noNum: String(parseInt(it.no, 10) || ""),
+  _text: norm([it.no, it.title, it.brand, it.desc, CATS[it.cat] ? CATS[it.cat].label : ""].join(" "))
+}));
+
+function matches(it){
+  const q = norm(state.q);
+  if (!q) return true;
+  if (it._text.includes(q)) return true;
+  if (/^#?\d+$/.test(q)) {                       // "001", "1", "#001"
+    const digits = q.replace("#", "");
+    return it._no === digits.padStart(3, "0") || it._noNum === String(parseInt(digits, 10));
+  }
+  return false;
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+function card(it){
+  const cat = CATS[it.cat] || CATS.all;
+  const ready = it.url && it.url.trim();
+  const btn = ready
+    ? `<a class="buy" href="${esc(ready)}" target="_blank" rel="noopener sponsored">최저가 확인하기 <span aria-hidden="true">↗</span></a>`
+    : `<span class="buy soon" aria-disabled="true">🔒 링크 준비 중 · 곧 오픈</span>`;
+  return `<li class="card">
+    <div class="thumb"><img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy" width="104" height="104" /></div>
+    <div class="body">
+      <div class="meta"><span class="no">No.${esc(it.no)}</span><span class="chip">${cat.emoji} ${esc(cat.label)}</span></div>
+      <h2 class="title">${esc(it.title)}</h2>
+      <p class="desc">${esc(it.desc)}</p>
+      ${btn}
+    </div>
+  </li>`;
+}
+
+function render(){
+  const shown = items.filter(it => (state.cat === "all" || it.cat === state.cat) && matches(it));
+  $list.innerHTML = shown.map(card).join("");
+  $count.innerHTML = state.q
+    ? `“${esc(state.q)}” 검색 결과 <b>${shown.length}</b>개`
+    : `전체 상품 <b>${shown.length}</b>개`;
+  const empty = shown.length === 0;
+  $empty.hidden = !empty;
+  $list.hidden = empty;
+  if (empty) {
+    $emptyText.innerHTML = state.q
+      ? `“${esc(state.q)}”에 맞는 상품이 없어요.<br />번호(예: <b>001</b>)나 상품명으로 다시 찾아보세요.`
+      : state.cat === "all"
+        ? "아직 올라온 상품이 없어요."
+        : `${CATS[state.cat].emoji} ${CATS[state.cat].label}템은 곧 올라올 예정이에요.<br />조금만 기다려 주세요!`;
+  }
+  $searchWrap.classList.toggle("has-value", !!state.q);
+}
+
+/* 검색 */
+let t;
+$q.addEventListener("input", () => {
+  clearTimeout(t);
+  t = setTimeout(() => { state.q = $q.value.trim(); render(); }, 60);
+});
+$q.addEventListener("keydown", e => { if (e.key === "Enter") { state.q = $q.value.trim(); render(); $q.blur(); } });
+$clear.addEventListener("click", () => { $q.value = ""; state.q = ""; render(); $q.focus(); });
+
+/* 카테고리 탭 */
+$tabs.addEventListener("click", e => {
+  const btn = e.target.closest(".tab");
+  if (!btn) return;
+  state.cat = btn.dataset.cat;
+  [...$tabs.querySelectorAll(".tab")].forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* 인스타 캡션의 "프로필 링크에서 001 검색" → ?q=001 또는 #001 로 바로 걸리게 */
+(function initFromLink(){
+  const p = new URLSearchParams(location.search).get("q");
+  const h = decodeURIComponent(location.hash.replace(/^#/, ""));
+  const seed = (p || h || "").trim();
+  if (seed) { $q.value = seed; state.q = seed; }
+})();
+
+render();
+</script>
+</body>
+</html>
