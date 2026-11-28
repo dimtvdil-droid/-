@@ -1,0 +1,25 @@
+{
+  "name": "ai-shorts-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "브라우저에서 바로 만드는 AI 쇼츠 스튜디오 — 블로그 연계/새 채널 대본, AI 이미지·영상, 자막, AI 목소리, MP4 내보내기",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.3",
+    "vite": "^5.4.11"
+  }
+}
