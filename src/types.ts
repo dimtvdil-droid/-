@@ -1,4 +1,4 @@
-export type Mode = 'blog' | 'channel'
+export type Mode = 'blog' | 'channel' | 'product'
 export type Tone = '정보' | '썰' | '리뷰' | '이슈'
 export type StyleKind = 'slides' | 'video'
 export type Provider = 'gemini' | 'openai'
@@ -39,6 +39,17 @@ export interface VoiceSettings {
   rate: number
 }
 
+export interface ProductInfo {
+  /** 상품 페이지 주소 (자동 수집에 쓴 링크) */
+  url: string
+  /** 상품명 — 비어 있으면 직접 입력이 필요한 상태 */
+  name: string
+  /** 가격 표시 문자열 (예: "29,900원") */
+  price: string
+  /** 핵심 특징 — 한 줄에 하나씩 */
+  features: string
+}
+
 export interface Project {
   id: string
   title: string
@@ -49,6 +60,7 @@ export interface Project {
   target: string
   blogSource: string
   blogText: string
+  product: ProductInfo
   scenes: Scene[]
   subtitle: SubtitleStyle
   voice: VoiceSettings
@@ -82,6 +94,7 @@ export interface ScriptRequest {
   target: string
   tone: Tone
   blogText: string
+  product?: ProductInfo
   sceneCount: number
   targetSeconds: number
   style: StyleKind
@@ -113,6 +126,8 @@ export const DEFAULT_SUBTITLE: SubtitleStyle = {
 }
 
 export const TONES: Tone[] = ['정보', '썰', '리뷰', '이슈']
+
+export const EMPTY_PRODUCT: ProductInfo = { url: '', name: '', price: '', features: '' }
 
 export const GEMINI_VOICES = [
   'Kore',

@@ -117,6 +117,13 @@ export const IconLayers = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 )
 
+export const IconTag = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M20.6 12.6l-8 8a2 2 0 0 1-2.8 0l-6.4-6.4a2 2 0 0 1-.6-1.4V5.4A1.4 1.4 0 0 1 4.2 4h7.4a2 2 0 0 1 1.4.6l7.6 7.6a2 2 0 0 1 0 2.8z" />
+    <circle cx="8.4" cy="8.4" r="1.4" />
+  </svg>
+)
+
 export const IconChevron = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}>
     <path d="M6 9l6 6 6-6" />

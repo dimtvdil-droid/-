@@ -639,6 +639,52 @@ ul {
   box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
 }
 
+/* 상품 리뷰 모드 입력 패널 */
+.product-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+
+.product-box .field-group,
+.product-box .field-group:last-child {
+  margin-bottom: 0;
+}
+
+.product-box .hint.tiny {
+  margin-top: 6px;
+  line-height: 1.45;
+}
+
+@media (max-width: 559px) {
+  .product-box .input-row {
+    flex-direction: column;
+  }
+
+  .product-box .input-row .btn {
+    width: 100%;
+  }
+}
+
+@media (min-width: 560px) {
+  .mode-grid.mode-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mode-grid.mode-grid-3 .mode-card {
+    padding: 12px;
+  }
+
+  .mode-grid.mode-grid-3 .mode-card span {
+    font-size: 11.5px;
+  }
+}
+
 /* 슬라이더 */
 .range {
   -webkit-appearance: none;

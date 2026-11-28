@@ -74,10 +74,19 @@ const TONE_GUIDE: Record<Tone, string> = {
 }
 
 export function buildScriptPrompt(req: ScriptRequest): string {
+  const isProduct = req.mode === 'product'
+  const product = req.product
+  const featureLines = (product?.features ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
   const modeLine =
     req.mode === 'blog'
       ? `[모드] 네이버 블로그 글을 쇼츠로 재가공한다. 원문의 정보를 그대로 읽지 말고, 핵심만 뽑아 시청자 관점으로 다시 쓴다. 원문에 없는 사실은 만들지 않는다.`
-      : `[모드] 새 쇼츠 채널용 독립 대본. 주제만 주어졌으니 흥미로운 관점과 구체적 예시를 스스로 구성한다. 확인되지 않은 사실을 단정하지 않는다.`
+      : isProduct
+        ? `[모드] 상품 리뷰 쇼츠. 주어진 상품 정보를 소개하는 대본이다. 주어지지 않은 스펙·수치·판매량·후기는 지어내지 않는다. 모르는 값은 언급하지 않거나 "직접 확인"으로 처리한다. "최고", "완벽", "1위" 같은 광고성 단정은 쓰지 않는다.`
+        : `[모드] 새 쇼츠 채널용 독립 대본. 주제만 주어졌으니 흥미로운 관점과 구체적 예시를 스스로 구성한다. 확인되지 않은 사실을 단정하지 않는다.`
 
   const blogBlock =
     req.mode === 'blog' && req.blogText.trim()
@@ -86,24 +95,47 @@ export function buildScriptPrompt(req: ScriptRequest): string {
         ? `\n[원문 없음] 주제만으로 일반적인 정보를 구성한다.\n`
         : ''
 
+  const productBlock = isProduct
+    ? `\n[상품 정보]\n- 상품명: ${product?.name.trim() || '(없음 — 상품명 없이 일반적인 소개로 구성)'}\n- 가격: ${
+        product?.price.trim() || '(모름 — 가격을 말하지 않는다)'
+      }\n- 핵심 특징: ${
+        featureLines.length
+          ? `\n${featureLines
+              .slice(0, 8)
+              .map((line) => `  · ${line}`)
+              .join('\n')}`
+          : '(없음 — 상품명만 보고 누구나 공감할 장점 2~3개를 구성)'
+      }\n`
+    : ''
+
+  const productRules = isProduct
+    ? `1. 1번 장면은 3초 훅. "이거 사기 전에", "광고 아님"처럼 구매 직전의 망설임을 건드리는 공감·문제 제기로 시작한다. 인사 금지. 이 장면 duration은 3~4초.
+2. 2~${Math.max(3, req.sceneCount - 2)}번 장면에서 핵심 스펙·장점을 2~3개 보여 준다. 한 장면에 하나만. 숫자·용량·재질은 [상품 정보]에 있는 것만 쓴다.
+3. 마지막에서 두 번째 장면은 솔직한 아쉬운 점 한 줄. 상품 특성에 맞는 흔한 단점(무게·소음·크기·가격·배터리·세척 등)을 담백하게 말한다.
+4. 마지막 장면은 구매 유도 CTA. 저장·댓글(가격 문의)·장바구니 중 하나를 부담 없이 권한다.
+5. 전체 ${Math.max(5, req.sceneCount)}장면, 훅 → 장점 → 아쉬운 점 → CTA 순서를 지킨다.`
+    : `1. 1번 장면은 3초 안에 손가락을 멈추게 하는 훅이다. 질문·반전·숫자 중 하나로 시작하고, 인사(\"안녕하세요\") 금지. 이 장면의 duration은 3~4초로 짧게 한다.
+2. 2~${Math.max(2, req.sceneCount - 1)}번 장면은 한 장면에 한 가지 메시지. 정보는 구체적으로(숫자, 기간, 방법).
+3. 마지막 장면은 CTA. 저장·팔로우·댓글 유도 중 하나를 자연스럽게.`
+
   return `너는 한국어 숏폼(유튜브 쇼츠·릴스·틱톡) 대본 작가다. 아래 조건으로 ${req.sceneCount}개 장면짜리 세로형 쇼츠 대본을 만든다.
 
 ${modeLine}
-[주제] ${req.topic}
+[주제] ${req.topic || (isProduct ? '상품 리뷰' : '')}
 [타깃 시청자] ${req.target || '20~30대 한국인, 짧은 영상으로 정보를 얻고 싶은 사람'}
 [톤] ${req.tone} — ${TONE_GUIDE[req.tone]}
 [총 길이] 약 ${req.targetSeconds}초 (장면 ${req.sceneCount}개, 각 4~8초)
 [화면 스타일] ${req.style === 'video' ? 'AI 영상 클립 위에 자막' : 'AI 이미지 슬라이드 위에 자막'}
-${blogBlock}
+${blogBlock}${productBlock}
 [구성 규칙]
-1. 1번 장면은 3초 안에 손가락을 멈추게 하는 훅이다. 질문·반전·숫자 중 하나로 시작하고, 인사(\"안녕하세요\") 금지. 이 장면의 duration은 3~4초로 짧게 한다.
-2. 2~${Math.max(2, req.sceneCount - 1)}번 장면은 한 장면에 한 가지 메시지. 정보는 구체적으로(숫자, 기간, 방법).
-3. 마지막 장면은 CTA. 저장·팔로우·댓글 유도 중 하나를 자연스럽게.
-4. narration은 실제로 읽을 말. 10~45자, 말하듯 자연스러운 구어체. 마침표로 끝낸다.
-5. subtitle은 화면에 띄울 자막. narration보다 짧게 8~22자, 핵심 단어만. 1번 장면 subtitle은 더 짧고 강하게(6~14자). 두 줄로 나눌 땐 "\\n" 사용.
-6. visualPrompt는 이미지/영상 생성용 영어 프롬프트. 장면 분위기, 피사체, 배경, 조명, 색감, 카메라를 구체적으로. 9:16 세로 구도. 글자·워터마크·로고는 넣지 말 것. 사람이 나오면 한국인 외모로 묘사.
-7. duration은 그 장면의 초(정수). narration을 ${'`'}${'`'}${'`'}소리 내어 읽었을 때 길이에 맞춘다.
-8. 모든 장면의 duration 합이 ${Math.max(20, req.targetSeconds - 8)}~${req.targetSeconds + 6}초가 되게 한다.
+${productRules}
+${isProduct ? 6 : 4}. narration은 실제로 읽을 말. 10~45자, 말하듯 자연스러운 구어체. 마침표로 끝낸다.
+${isProduct ? 7 : 5}. subtitle은 화면에 띄울 자막. narration보다 짧게 8~22자, 핵심 단어만. 1번 장면 subtitle은 더 짧고 강하게(6~14자). 두 줄로 나눌 땐 "\\n" 사용.
+${isProduct ? 8 : 6}. visualPrompt는 이미지/영상 생성용 영어 프롬프트. 장면 분위기, 피사체, 배경, 조명, 색감, 카메라를 구체적으로. 9:16 세로 구도. 글자·워터마크·로고는 넣지 말 것. 사람이 나오면 한국인 외모로 묘사.${
+    isProduct ? ' 상품이 나오는 장면은 실제 제품 사진 같은 스튜디오 클로즈업으로 묘사한다.' : ''
+  }
+${isProduct ? 9 : 7}. duration은 그 장면의 초(정수). narration을 ${'`'}${'`'}${'`'}소리 내어 읽었을 때 길이에 맞춘다.
+${isProduct ? 10 : 8}. 모든 장면의 duration 합이 ${Math.max(20, req.targetSeconds - 8)}~${req.targetSeconds + 8}초가 되게 한다.
 
 [출력] 설명 없이 아래 JSON만 출력한다.
 {"title":"영상 제목(20자 이내, 클릭하고 싶게)","scenes":[{"subtitle":"화면 자막","narration":"읽을 말","visualPrompt":"english visual prompt, vertical 9:16","duration":6}]}`

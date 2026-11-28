@@ -1,4 +1,5 @@
 import type { Draft, DraftScene, ScriptRequest, Tone } from '../types'
+import { productFeatureLines, productHeadline } from './product'
 
 function scene(subtitle: string, narration: string, visualPrompt: string, duration = 6): DraftScene {
   return { subtitle, narration, visualPrompt, duration }
@@ -46,7 +47,88 @@ function shortTopic(topic: string): string {
   return t.length > 16 ? `${t.slice(0, 16)}…` : t || '이 주제'
 }
 
+/* ------------------------------ 상품 리뷰 ------------------------------ */
+
+const PRODUCT_HERO_SHOTS = [
+  'hero product shot on a clean minimal beige surface, soft studio lighting, shallow depth of field, vertical 9:16',
+  'close up detail shot of a product in use on a bright kitchen counter, natural morning light, vertical 9:16',
+  'hand holding a product against a soft neutral background, product photography, vertical 9:16',
+  'product resting on a wooden table beside a cup of coffee, warm cozy light, vertical 9:16',
+]
+
+const FALLBACK_FEATURES = [
+  '매일 쓰기 부담 없는 무게와 크기',
+  '설명 없이도 바로 쓰는 단순한 조작',
+  '관리와 보관이 번거롭지 않은 구성',
+]
+
+function speakable(line: string, max = 30): string {
+  const clean = line.replace(/\s+/g, ' ').replace(/[.!?]+$/, '').trim()
+  return clean.length > max ? `${clean.slice(0, max)}…` : clean
+}
+
+function demoProductDraft(req: ScriptRequest): Draft {
+  const product = req.product
+  const name = shortTopic(productHeadline(product ?? { url: '', name: req.topic, price: '', features: '' }))
+  const price = product?.price.trim() ?? ''
+  const features = productFeatureLines(product).slice(0, 3)
+  const featureList = features.length ? features : FALLBACK_FEATURES.slice(0, 3)
+  const target = req.target.trim() || '매일 쓰는 물건을 바꾸려는 분'
+
+  const hookName = name.length > 16 ? name : `${name},`
+  const scenes: DraftScene[] = [
+    scene(
+      '사기 전에 3초',
+      `${hookName} 사기 전에 3초만 보세요.`,
+      PRODUCT_HERO_SHOTS[0],
+      4,
+    ),
+    ...featureList.map((feature, i) =>
+      scene(
+        speakable(feature, 16),
+        `${['첫째', '둘째', '셋째'][i] ?? '그리고'}, ${speakable(feature, 28)}. 이건 써 보면 차이가 보여요.`,
+        PRODUCT_HERO_SHOTS[(i + 1) % PRODUCT_HERO_SHOTS.length],
+        6,
+      ),
+    ),
+    scene(
+      '아쉬운 점 한 가지',
+      price
+        ? `${price}, 이 가격이면 부담스러울 수 있어요. 급하지 않으면 할인 때를 노리세요.`
+        : '아쉬운 점도 있어요. 설명만 보고 고르면 실망할 수 있으니 후기를 꼭 보세요.',
+      'dim room with a single warm lamp, product on the table, quiet honest mood, vertical 9:16',
+      5,
+    ),
+    scene(
+      '이런 분께 맞아요',
+      `이런 분께 맞아요. ${speakable(target, 24)}.`,
+      'person using the product in a tidy living room, warm afternoon light, vertical 9:16',
+      5,
+    ),
+    scene(
+      '고민되면 저장',
+      '살까 말까 고민된다면 저장. 가격 변동은 댓글로 알려드릴게요.',
+      'phone on a table with a shopping app open, natural light, vertical 9:16',
+      5,
+    ),
+  ]
+
+  const want = Math.max(5, Math.min(7, req.sceneCount))
+  while (scenes.length > want) {
+    const targetIndex = scenes.findIndex((s) => s.subtitle === '이런 분께 맞아요')
+    if (targetIndex >= 0) scenes.splice(targetIndex, 1)
+    else scenes.splice(scenes.length - 2, 1)
+  }
+
+  return {
+    title: `${shortTopic(name)} 리뷰`.slice(0, 24),
+    scenes,
+  }
+}
+
 export function demoDraft(req: ScriptRequest): Draft {
+  if (req.mode === 'product') return demoProductDraft(req)
+
   const topic = shortTopic(req.topic)
   const want = Math.max(4, Math.min(7, req.sceneCount))
   const body = TONE_BODY[req.tone].slice(0, Math.max(1, want - 2))

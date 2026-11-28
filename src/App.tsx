@@ -10,6 +10,7 @@ import {
   scenesFromDraft,
 } from './lib/providers'
 import { blobToDataUrl, estimateSpeechDuration, normalizeImage } from './lib/audio'
+import { isProductReady, productHeadline } from './lib/product'
 import { clamp, uid } from './lib/utils'
 import { PreviewCard } from './components/PreviewCard'
 import { SetupStep } from './components/SetupStep'
@@ -56,6 +57,19 @@ const PRESETS = {
     target: '20~30대 뉴스 소비자',
     tone: '이슈' as const,
     style: 'video' as const,
+  },
+  product: {
+    mode: 'product' as const,
+    topic: '',
+    target: '20~30대 1인 가구',
+    tone: '리뷰' as const,
+    style: 'slides' as const,
+    product: {
+      url: '',
+      name: '무선 핸디 청소기',
+      price: '39,900원',
+      features: '무선이라 계단·차 안까지 그냥 들고 가요\n먼지통을 통째로 빼서 물로 씻어요\n무게가 가벼워 한 손으로도 됩니다',
+    },
   },
 }
 
@@ -122,18 +136,23 @@ export default function App() {
 
   const handleGenerate = async () => {
     const p = projectRef.current
-    if (!p.topic.trim() && !p.blogText.trim()) {
-      showToast('info', '주제나 블로그 본문을 먼저 넣어 주세요.')
+    const isProductMode = p.mode === 'product'
+    if (isProductMode ? !isProductReady(p.product) : !p.topic.trim() && !p.blogText.trim()) {
+      showToast(
+        'info',
+        isProductMode ? '상품명을 넣거나 상품 정보를 먼저 가져와 주세요.' : '주제나 블로그 본문을 먼저 넣어 주세요.',
+      )
       return
     }
     setBusy('대본을 쓰는 중…')
     try {
       const draft = await generateScript(settingsRef.current, {
         mode: p.mode,
-        topic: p.topic,
+        topic: isProductMode ? p.product.name.trim() || productHeadline(p.product) : p.topic,
         target: p.target,
         tone: p.tone,
         blogText: p.blogText,
+        product: p.product,
         sceneCount,
         targetSeconds,
         style: p.style,
@@ -358,7 +377,7 @@ export default function App() {
             </span>
             <div className="brand-text">
               <strong>AI 쇼츠 스튜디오</strong>
-              <span>블로그 → 30초 쇼츠</span>
+              <span>블로그·상품 → 30초 쇼츠</span>
             </div>
           </div>
           <div className="topbar-actions">

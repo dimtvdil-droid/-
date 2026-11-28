@@ -1,6 +1,15 @@
-import { DEFAULT_SETTINGS, DEFAULT_SUBTITLE } from '../types'
-import type { Project, Settings, VoiceSettings } from '../types'
+import { DEFAULT_SETTINGS, DEFAULT_SUBTITLE, EMPTY_PRODUCT } from '../types'
+import type { ProductInfo, Project, Settings, VoiceSettings } from '../types'
 import { uid } from './utils'
+
+function mergeProduct(p?: Partial<ProductInfo> | null): ProductInfo {
+  return {
+    url: typeof p?.url === 'string' ? p.url : '',
+    name: typeof p?.name === 'string' ? p.name : '',
+    price: typeof p?.price === 'string' ? p.price : '',
+    features: typeof p?.features === 'string' ? p.features : '',
+  }
+}
 
 function mergeVoice(v?: Partial<VoiceSettings> | null): VoiceSettings {
   return {
@@ -24,6 +33,7 @@ export function emptyProject(): Project {
     target: '',
     blogSource: '',
     blogText: '',
+    product: { ...EMPTY_PRODUCT },
     scenes: [],
     subtitle: { ...DEFAULT_SUBTITLE },
     voice: { geminiVoice: 'Kore', openaiVoice: 'nova', rate: 1 },
@@ -93,6 +103,7 @@ export function loadProject(): Project | null {
     return {
       ...emptyProject(),
       ...parsed,
+      product: mergeProduct(parsed.product),
       subtitle: { ...DEFAULT_SUBTITLE, ...(parsed.subtitle ?? {}) },
       voice: mergeVoice(parsed.voice),
     }
@@ -122,6 +133,7 @@ export async function readProjectFile(file: File): Promise<Project> {
   return {
     ...emptyProject(),
     ...parsed,
+    product: mergeProduct(parsed.product),
     subtitle: { ...DEFAULT_SUBTITLE, ...(parsed.subtitle ?? {}) },
     voice: mergeVoice(parsed.voice),
   }
