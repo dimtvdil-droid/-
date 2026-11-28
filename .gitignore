@@ -10,3 +10,7 @@ npm-debug.log*
 yarn-error.log*
 .vite
 coverage
+
+# QA 스크립트 산출물
+scripts/fonts/
+out/

@@ -1,7 +1,7 @@
 /**
  * 캔버스 렌더러 시각 검수용 스크립트 (개발용, 앱 번들에는 포함되지 않음)
- *   npx tsx scripts/preview.ts
- * 결과: /workspace/tmp/frames/*.png
+ *   FONT_PATH=./scripts/myfont.ttf OUT_DIR=./out npx tsx scripts/preview.ts
+ * 결과: OUT_DIR(기본 ./out/preview) 아래 PNG
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createCanvas, GlobalFonts, loadImage, type Canvas } from '@napi-rs/canvas'
@@ -9,12 +9,12 @@ import { drawScene } from '../src/lib/render'
 import { templateStyle } from '../src/lib/templates'
 import type { Scene, SubtitleStyle, SubtitleTemplate } from '../src/types'
 
-const FONT = '/workspace/tmp/fonts/NotoSansKR.ttf'
+const FONT = process.env.FONT_PATH ?? new URL('./fonts/NotoSansKR.ttf', import.meta.url).pathname
 GlobalFonts.registerFromPath(FONT, 'Noto Sans KR')
 GlobalFonts.registerFromPath(FONT, 'Pretendard')
 GlobalFonts.registerFromPath(FONT, 'Apple SD Gothic Neo')
 
-const OUT = '/workspace/tmp/frames'
+const OUT = process.env.OUT_DIR ?? 'out/preview'
 mkdirSync(OUT, { recursive: true })
 
 function photo(seed: number): Canvas {
