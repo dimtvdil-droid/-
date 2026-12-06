@@ -108,6 +108,7 @@
     padding:2px 7px;border-radius:7px;letter-spacing:.2px;
   }
   .chip{font-size:11px;font-weight:700;color:#6e6b72}
+  .chip.look{color:var(--rose)}
   .title{
     margin:0 0 3px;font-size:14.5px;font-weight:800;letter-spacing:-.35px;line-height:1.32;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
@@ -1168,8 +1169,17 @@ const items = ITEMS.map(it => ({
   ...it,
   _no: norm(it.no),
   _noNum: String(parseInt(it.no, 10) || ""),
+  _look: lookOf(it),
   _text: norm([it.no, it.title, it.brand, it.desc, CATS[it.cat] ? CATS[it.cat].label : ""].join(" "))
 }));
+
+/* 인포크 DM 버튼(?q=릴스05)으로 들어오면 "Look 1" 부터 순서대로 보여 주려고
+   숨은 태그(brand)의 릴스 번호 뒤에 붙은 룩 번호(예: L4·L5)만 뽑아 쓴다 */
+function lookOf(it){
+  const m = String(it.brand || "").match(/릴스\s*0*\d+\s*L\s*([\d·,\s]+)/);
+  return m ? m[1].replace(/[^\d·]/g, "").replace(/·+$/, "") : "";
+}
+const isReelQuery = q => /^릴스0*\d+$/.test(norm(q));
 
 function matches(it){
   const q = norm(state.q);
@@ -1195,7 +1205,7 @@ function card(it){
   return `<li class="card">
     <div class="thumb"><img src="${esc(it.img)}" alt="${esc(it.title)}" loading="lazy" width="100" height="126" /></div>
     <div class="body">
-      <div class="meta"><span class="no">No.${esc(it.no)}</span><span class="chip">${cat.emoji} ${esc(cat.label)}</span></div>
+      <div class="meta"><span class="no">No.${esc(it.no)}</span><span class="chip">${cat.emoji} ${esc(cat.label)}</span>${it._look && isReelQuery(state.q) ? `<span class="chip look">Look ${esc(it._look)}</span>` : ""}</div>
       <h2 class="title">${esc(it.title)}</h2>
       <p class="desc">${esc(it.desc)}</p>
       ${btn}
@@ -1204,7 +1214,12 @@ function card(it){
 }
 
 function render(){
-  const shown = items.filter(it => (state.cat === "all" || it.cat === state.cat) && matches(it));
+  let shown = items.filter(it => (state.cat === "all" || it.cat === state.cat) && matches(it));
+  if (isReelQuery(state.q)) {                    // 릴스 코디는 룩 1번부터 순서대로
+    shown = shown.slice().sort((a, b) =>
+      (parseInt(a._look, 10) || 99) - (parseInt(b._look, 10) || 99) ||
+      (parseInt(a.no, 10) || 0) - (parseInt(b.no, 10) || 0));
+  }
   $list.innerHTML = shown.map(card).join("");
   $count.innerHTML = state.q
     ? `“${esc(state.q)}” 검색 결과 <b>${shown.length}</b>개`
